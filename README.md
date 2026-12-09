@@ -89,8 +89,15 @@ Tags without a score (null) are treated as 0. Performer tag scores are only refl
 ```bash
 git clone <repository-url>
 cd video-ratings
+cp .env.example .env
+# Edit .env and set POSTGRES_*, SMB_*, and SECRET_KEY
 docker compose up -d
+docker compose exec backend alembic upgrade head
 ```
+
+> **Note**:
+> - Since [`docker-compose.yml`](docker-compose.yml) and `backend/app/config.py` require `SECRET_KEY`, add `SECRET_KEY` (any random string) to `.env` in addition to the variables in `.env.example`.
+> - If `POSTGRES_PASSWORD` contains special characters such as `@`, `:`, `/`, or `?`, parsing `DATABASE_URL` may fail. Avoid special characters or use URL-encoded values.
 
 Access URLs after startup:
 
@@ -124,7 +131,8 @@ video-ratings/
 
 ### Environment Variables
 
-Create `backend/.env` based on `backend/.env.example` (not required when using Docker Compose):
+- **When using Docker Compose**: Create `.env` at the repository root based on `.env.example` and configure `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `SMB_USERNAME`, `SMB_PASSWORD`, and `SECRET_KEY`.
+- **When developing locally (without Docker)**: Create `backend/.env` based on `backend/.env.example`.
 
 ```
 DATABASE_URL=postgresql://video_ratings:video_ratings@localhost:5432/video_ratings
