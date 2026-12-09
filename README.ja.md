@@ -90,8 +90,15 @@ title,performer_names,performer_furiganas,directory_path
 ```bash
 git clone <repository-url>
 cd video-ratings
+cp .env.example .env
+# .env を編集し、POSTGRES_* / SMB_* / SECRET_KEY を設定する
 docker compose up -d
+docker compose exec backend alembic upgrade head
 ```
+
+> **注意**:
+> - [`docker-compose.yml`](docker-compose.yml) および `backend/app/config.py` で参照されるため、`.env` には `.env.example` の項目に加えて `SECRET_KEY`（任意のランダムな文字列）も設定してください。
+> - `POSTGRES_PASSWORD` に `@`, `:`, `/`, `?` などの特殊文字を含めると `DATABASE_URL` のパースに失敗する場合があります。特殊文字を含めないか、URL エンコードした値を使用してください。
 
 起動後のアクセス先:
 
@@ -125,7 +132,8 @@ video-ratings/
 
 ### 環境変数
 
-`backend/.env.example` を参考に `backend/.env` を作成する（Docker Compose 使用時は不要）:
+- **Docker Compose 使用時**: リポジトリルートの `.env.example` を参考に `.env` を作成し、`POSTGRES_USER`、`POSTGRES_PASSWORD`、`POSTGRES_DB`、`SMB_USERNAME`、`SMB_PASSWORD`、`SECRET_KEY` を設定します。
+- **ローカル開発（Docker なし）時**: `backend/.env.example` を参考に `backend/.env` を作成します。
 
 ```
 DATABASE_URL=postgresql://video_ratings:video_ratings@localhost:5432/video_ratings
